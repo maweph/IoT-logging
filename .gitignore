@@ -1,0 +1,4 @@
+# Holds the Supabase URL and key. Never commit it.
+iot-logging-config.php
+iot-logging-cache/
+.DS_Store
