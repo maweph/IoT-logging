@@ -159,6 +159,19 @@ final class ReadingStore
         return ['progress' => $s['progress'], 'error' => $s['error']];
     }
 
+    /**
+     * PHP for Windows comes without a list of trusted certificates, so every HTTPS
+     * request fails unless php.ini names one. Use the list built into Windows then.
+     */
+    private function tlsOptions(): array
+    {
+        if (PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA')
+            && !ini_get('curl.cainfo') && !ini_get('openssl.cafile')) {
+            return [CURLOPT_SSL_OPTIONS => CURLSSLOPT_NATIVE_CA];
+        }
+        return [];
+    }
+
     /** Runs the queries in parallel and returns their rows in the same order. */
     private function fetch(array $queries): array
     {
@@ -175,7 +188,7 @@ final class ReadingStore
                     'apikey: ' . $this->cfg['supabase_key'],
                     'Authorization: Bearer ' . $this->cfg['supabase_key'],
                 ],
-            ]);
+            ] + $this->tlsOptions());
             curl_multi_add_handle($multi, $h);
             $handles[] = $h;
         }
